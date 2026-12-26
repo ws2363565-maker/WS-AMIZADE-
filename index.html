@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cadastro de membros</title>
+<meta name="claude:search" content="Prévia de um app de amizade com regras, cadastro com foto e painel de aprovação de membros. Demonstração sem banco de dados, com visual verde e amarelo.">
+<style>
+:root{color-scheme:light;--bg:#eef5f2;--card:#fff;--ink:#12332e;--mut:#56706a;--line:#cfe0da;--pri:#0f6b5c;--on:#fff;--sun:#ffd25a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1f1c;--card:#16302b;--ink:#e8f4f0;--mut:#9bb8b0;--line:#2b4a43;--pri:#5fd0b8;--on:#08231e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1f1c;--card:#16302b;--ink:#e8f4f0;--mut:#9bb8b0;--line:#2b4a43;--pri:#5fd0b8;--on:#08231e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:1rem}
+h1{font-size:1.6rem;margin:.5rem 0}
+nav{display:flex;gap:.5rem}nav[hidden]{display:none}nav button{flex:1;margin:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem;margin-top:1rem}
+button,.file{display:block;width:100%;margin-top:.7rem;padding:.8rem;border-radius:12px;border:1px solid var(--pri);background:var(--card);color:var(--ink);font:600 1rem system-ui;text-align:center;cursor:pointer}
+.main,nav .on{background:var(--pri);color:var(--on)}button:disabled{opacity:.4}
+label{display:block;margin-top:.8rem;font-weight:600}
+input:not([type=checkbox]){width:100%;padding:.7rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+img{display:block;max-width:100%;border-radius:12px;margin-top:.7rem}
+.file input{position:absolute;opacity:0;width:1px}
+.tag{display:inline-block;background:var(--sun);color:#2b2200;border-radius:99px;padding:.1rem .7rem;font-weight:700}
+small,.mut{color:var(--mut)}#zoom{position:fixed;inset:0;background:#000d;display:none;place-items:center;padding:1rem}#zoom img{max-height:85vh}
+</style></head><body><main>
+<label><input type="checkbox" id="cargo"> Teste: esta conta tem cargo de ADM</label><nav hidden><button id="nu" class="on">Membro</button><button id="na">Painel Admin</button></nav>
+<small>Prévia: nada é salvo nem enviado. Use dados de teste.</small>
+<div id="app"></div></main><div id="zoom"><img alt="Foto ampliada"></div>
+<script>
+let tela='regras',m=null,foto='',adm=false;
+const $=s=>document.querySelector(s);
+const box=h=>{$('#app').innerHTML='<div class="box">'+h+'</div>'};
+function render(){
+ $('#nu').className=adm?'':'on';$('#na').className=adm?'on':'';
+ if(adm){painel();equipe();return}
+ if(m){
+  const t={analise:['⏳ Em análise','Seu acesso fica bloqueado até a decisão de um administrador.'],ok:['✅ Cadastro aprovado','Acesso liberado. Aqui entra o seu app.'],nao:['❌ Cadastro não aprovado','Seu cadastro não foi aprovado.']}[m.status];
+  box('<h1>'+t[0]+'</h1><p>'+t[1]+'</p>');
+  if(m.msgs)conversa('Membro');
+  return;
+ }
+ if(tela=='regras'){
+  box(`<h1>🚨 REGRAS OFICIAIS DO GRUPO – WHATSAPP 🚨</h1><p>⚠️ Para manter um ambiente respeitoso, organizado e agradável para todos, ficam estabelecidas as seguintes regras:</p><h3>🚫 1. PROIBIDO SAFADEZA</h3><p>Não serão permitidas conversas com conteúdo sexual, vulgar ou de duplo sentido que desrespeitem os participantes.</p><h3>🚫 2. PROIBIDO ENVIAR NUDES</h3><p>É totalmente proibido enviar, compartilhar ou solicitar fotos e vídeos íntimos no grupo.</p><h3>🚫 3. PROIBIDO CHAMAR NO PRIVADO SEM PERMISSÃO</h3><p>Não chame nenhum integrante no particular sem antes pedir autorização no grupo ou receber consentimento da pessoa.</p><h3>🚫 4. RESPEITO ACIMA DE TUDO</h3><p>Não aceitamos assédio, cantadas insistentes, constrangimentos ou falta de respeito com qualquer membro.</p><h3>🚫 5. PROIBIDO INSISTIR</h3><p>Se alguém disser NÃO, respeite! Não fique insistindo em conversas ou contatos indesejados.</p><h3>⚖️ PUNIÇÕES:</h3><ul><li>1ª infração: Advertência.</li><li>2ª infração: Remoção do grupo.</li><li>Casos graves: Remoção imediata, sem aviso prévio.</li></ul><h3>👑 ADMINISTRAÇÃO</h3><p>A equipe administrativa tem autoridade para analisar e tomar as medidas necessárias diante de qualquer desrespeito às regras.</p><p><b>RESPEITE PARA SER RESPEITADO!</b></p><p>🚨 Aqui é um grupo de amizade, não um espaço para constranger ninguém. Quem não souber respeitar, não será bem-vindo!</p><p><b>🔞 Somente maiores de 18 anos.</b></p><button class="main" id="ok">LI E ACEITO AS REGRAS</button>`);
+  $('#ok').onclick=()=>{tela='form';render()};return;
+ }
+ box('<h1>Seu cadastro</h1><form id="f"><label>Qual é o seu nome?<input name="nome" required></label><label>Qual é a sua idade?<input name="idade" type="number" min="18" max="120" required></label><label>Cidade<input name="cidade" required></label><label>Estado<input name="uf" required maxlength="20"></label><label>Foto para identificação</label><label class="file">📸 ENVIAR MINHA FOTO<input id="g" type="file" accept="image/*"></label><label class="file">Tirar foto com a câmera<input id="c" type="file" accept="image/*" capture="user"></label><img id="p" hidden alt="Prévia da sua foto"><label><input type="checkbox" required> Autorizo o uso dos meus dados e da foto para a análise do cadastro.</label><p id="e" role="alert"></p><button class="main">Enviar cadastro</button></form>');
+ foto='';
+ const ler=e=>{const a=e.target.files[0];if(!a)return;const r=new FileReader();r.onload=()=>{foto=r.result;$('#p').src=foto;$('#p').hidden=false};r.readAsDataURL(a)};
+ $('#g').onchange=$('#c').onchange=ler;
+ $('#f').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+  if(!d.nome.trim()||!d.cidade.trim()||!d.uf.trim()||!foto){$('#e').textContent='Preencha todos os campos e escolha uma foto.';return}
+  m={...d,foto,quando:new Date().toLocaleString('pt-BR'),status:'analise',por:''};render()};
+}
+function conversa(eu){
+ const d=document.createElement('div');
+ d.innerHTML='<h3>Mensagens privadas</h3><div></div><form><input required placeholder="Escreva ou cole o link" aria-label="Mensagem"><button class="main">Enviar</button></form>';
+ $('#app .box').append(d);
+ const l=d.querySelector('div'),i=d.querySelector('input');
+ const por=x=>{const p=document.createElement('p'),t=/^https?:\/\/\S+$/i.test(x.txt),c=document.createElement(t?'a':'span');c.textContent=x.txt;if(t){c.href=x.txt;c.target='_blank';c.rel='noopener';c.style.color='var(--pri)'}p.append(x.de+': ',c);p.style.overflowWrap='anywhere';l.append(p)};
+ m.msgs.forEach(por);
+ d.querySelector('form').onsubmit=e=>{e.preventDefault();const txt=i.value.trim();if(!txt)return;const x={de:eu,txt};m.msgs.push(x);por(x);i.value=''};
+}
+const time=[];
+function equipe(){
+ const d=document.createElement('div');d.className='box';
+ d.innerHTML='<h1>👑 Minha equipe</h1><div></div><form><label>E-mail da pessoa<input type="email" required></label><label>Cargo<select style="width:100%;padding:.7rem;font:inherit"><option>ADM</option><option>Moderador</option></select></label><button class="main">Adicionar à equipe</button></form>';
+ $('#app').append(d);
+ const l=d.querySelector('div');
+ const lista=()=>{l.textContent=time.length?'':'Ninguém na equipe ainda.';time.forEach((x,n)=>{const p=document.createElement('p'),b=document.createElement('button');p.textContent=x.email+' ('+x.cargo+')';p.style.overflowWrap='anywhere';b.textContent='Remover';b.onclick=()=>{time.splice(n,1);lista()};p.append(b);l.append(p)})};
+ lista();
+ d.querySelector('form').onsubmit=e=>{e.preventDefault();const f=e.target,email=f.querySelector('input').value.trim().toLowerCase(),cargo=f.querySelector('select').value;const x=time.find(t=>t.email==email);x?x.cargo=cargo:time.push({email,cargo});f.reset();lista()};
+}
+function painel(){
+ if(!m)return box('<h1>🔐 Aprovação de membros</h1><p class="mut">Nenhum cadastro ainda. Envie um pela aba Membro.</p>');
+ box('<h1>🔐 Aprovação de membros</h1><span class="tag">'+{analise:'Em análise',ok:'Aprovado',nao:'Reprovado'}[m.status]+'</span><p id="d" style="white-space:pre-line"></p><img id="mini" alt="Foto enviada" style="max-height:12rem"><button id="z">Ampliar foto</button><button id="pv">💬 Abrir privado</button><button class="main" data-s="ok">✅ APROVAR CADASTRO</button><button data-s="nao">❌ REPROVAR CADASTRO</button><button data-s="analise">⏳ DEIXAR EM ANÁLISE</button>');
+ $('#d').textContent=`Nome: ${m.nome}\nIdade: ${m.idade}\nLocal: ${m.cidade}, ${m.uf}\nEnviado em: ${m.quando}`+(m.por?`\nÚltima decisão: ${m.por}`:'');
+ $('#mini').src=m.foto;
+ $('#pv').onclick=()=>{m.msgs=m.msgs||[];box('<button id="v">Voltar ao cadastro</button><h1></h1>');$('#app h1').textContent='Privado com '+m.nome;$('#v').onclick=render;conversa('ADM')};
+ $('#z').onclick=()=>{$('#zoom img').src=m.foto;$('#zoom').style.display='grid'};
+ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{m.status=b.dataset.s;m.por='ADM de teste, '+new Date().toLocaleString('pt-BR');render()});
+}
+$('#zoom').onclick=()=>$('#zoom').style.display='none';
+$('#cargo').onchange=e=>{$('nav').hidden=!e.target.checked;if(!e.target.checked){adm=false;render()}};
+$('#nu').onclick=()=>{adm=false;render()};$('#na').onclick=()=>{adm=true;render()};
+render();
+</script></body></html>
